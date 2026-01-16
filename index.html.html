@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Daily Echo</title>
+    <style>
+        /* --- 🎨 視覺風格：深夜靜謐感 --- */
+        :root {
+            --bg-color: #1A1C2C;
+            --card-bg: #25283D;
+            --text-main: #E0E0E0;
+            --text-muted: #8F92A1;
+            --accent: #7D8CC4;
+            --placeholder: #4E5268;
+            --button-bg: #3A3F55;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        #app {
+            width: 100%;
+            max-width: 500px;
+            padding: 20px;
+            position: relative;
+        }
+
+        /* --- 🧩 共用元件 --- */
+        .hidden { display: none !important; }
+
+        button {
+            cursor: pointer;
+            border: none;
+            font-size: 16px;
+            transition: opacity 0.2s;
+        }
+
+        .primary-btn {
+            background-color: var(--text-main);
+            color: var(--bg-color);
+            width: 100%;
+            padding: 16px;
+            border-radius: 30px;
+            font-weight: 600;
+            margin-top: 20px;
+        }
+
+        .secondary-btn {
+            background-color: transparent;
+            color: var(--text-muted);
+            width: 100%;
+            padding: 16px;
+            border-radius: 30px;
+            border: 1px solid var(--text-muted);
+            margin-top: 12px;
+        }
+
+        /* --- 🏠 封面頁風格 --- */
+        #screen-landing {
+            text-align: center;
+            padding-top: 100px;
+        }
+
+        .logo {
+            font-size: 32px;
+            letter-spacing: 3px;
+            font-weight: 300;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 16px;
+            margin-bottom: 80px;
+        }
+
+        /* --- ✍️ 書寫頁風格 --- */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+        }
+
+        .lang-toggle {
+            background: var(--card-bg);
+            color: var(--text-muted);
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        .label {
+            color: var(--accent);
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        input, textarea {
+            width: 100%;
+            background: var(--card-bg);
+            border: none;
+            border-radius: 12px;
+            padding: 14px;
+            color: var(--text-main);
+            font-size: 15px;
+            outline: none;
+        }
+
+        textarea { resize: none; }
+
+        /* --- 😊 心情選擇 --- */
+        .mood-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .mood-chip {
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: 1px solid var(--placeholder);
+            color: var(--text-muted);
+            background: transparent;
+            font-size: 13px;
+        }
+
+        .mood-chip.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: white;
+        }
+
+        /* --- 📜 歷史頁風格 --- */
+        .history-item {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+        }
+
+        .history-date { font-size: 12px; color: var(--text-muted); margin-bottom: 8px; }
+        .history-title { font-size: 16px; font-weight: 500; }
+
+    </style>
+</head>
+<body>
+
+<div id="app">
+    <div id="screen-landing">
+        <div class="logo">Daily Echo</div>
+        <div class="subtitle" id="txt-subtitle">給自己一段安靜的時間。</div>
+        
+        <button class="primary-btn" onclick="showScreen('main')" id="txt-enter-btn">開始書寫今天</button>
+        <button class="secondary-btn" onclick="showScreen('history')" id="txt-history-btn">翻閱過去的回聲</button>
+        
+        <button class="lang-toggle" style="margin-top: 40px;" onclick="toggleLang()">EN / 中</button>
+    </div>
+
+    <div id="screen-main" class="hidden">
+        <div class="header">
+            <button onclick="showScreen('landing')" style="background:none; color:var(--text-muted);">←</button>
+            <div style="font-weight:600; letter-spacing:1px;">Daily Echo</div>
+            <button class="lang-toggle" onclick="toggleLang()">EN/中</button>
+        </div>
+
+        <div class="input-group">
+            <span class="label" id="lbl-title">今日標題</span>
+            <input type="text" id="input-title" placeholder="">
+        </div>
+
+        <div class="input-group">
+            <span class="label" id="lbl-good">謝謝自己做到的事</span>
+            <textarea id="input-good" rows="3" placeholder=""></textarea>
+        </div>
+
+        <div class="input-group">
+            <span class="label" id="lbl-improve">想給未來的溫柔提醒</span>
+            <textarea id="input-improve" rows="3" placeholder=""></textarea>
+        </div>
+
+        <div class="input-group">
+            <span class="label" id="lbl-echo">隨筆與回聲</span>
+            <textarea id="input-echo" rows="5" placeholder=""></textarea>
+        </div>
+
+        <div class="input-group">
+            <span class="label" id="lbl-feeling">現在的你，感覺如何？</span>
+            <div class="mood-container" id="mood-list">
+                </div>
+        </div>
+
+        <button class="primary-btn" onclick="saveEcho()" id="txt-save-btn">收好今天的回聲</button>
+        <div style="height: 50px;"></div>
+    </div>
+
+    <div id="screen-history" class="hidden">
+        <div class="header">
+            <button onclick="showScreen('landing')" style="background:none; color:var(--text-muted);">← Back</button>
+            <div id="txt-history-title" style="font-weight:600;">過往的回聲</div>
+            <div style="width: 30px;"></div>
+        </div>
+        <div id="history-list">
+            </div>
+    </div>
+</div>
+
+<script>
+    // --- 💾 資料與狀態管理 ---
+    let currentLang = localStorage.getItem('echo_lang') || 'zh';
+    let entries = JSON.parse(localStorage.getItem('echo_entries')) || [];
+    let selectedMood = '';
+
+    const CONTENT = {
+        zh: {
+            subtitle: "給自己一段安靜的時間。",
+            enterBtn: "開始書寫今天",
+            historyBtn: "翻閱過去的回聲",
+            historyTitle: "過往的回聲",
+            saveBtn: "收好今天的回聲",
+            labels: {
+                title: "今日標題",
+                good: "謝謝自己做到的事",
+                improve: "想給未來的溫柔提醒",
+                echo: "隨筆與回聲",
+                feeling: "現在的你，感覺如何？"
+            },
+            placeholders: {
+                title: "留白也可以...",
+                good: "喝了一杯水、準時躺下...",
+                improve: "對自己再寬容一點點...",
+                echo: "那些還沒整理好的情緒..."
+            },
+            feelings: ['平靜', '疲憊', '感激', '迷惘', '期待'],
+            saved: "今天的你，辛苦了。回聲已溫柔安放。"
+        },
+        en: {
+            subtitle: "A quiet space for yourself.",
+            enterBtn: "Begin Today's Echo",
+            historyBtn: "View Past Echoes",
+            historyTitle: "Past Echoes",
+            saveBtn: "Let the day rest",
+            labels: {
+                title: "Name your day",
+                good: "Moments of kindness",
+                improve: "Gentle intentions",
+                echo: "Echoes of the day",
+                feeling: "How does your heart feel?"
+            },
+            placeholders: {
+                title: "Maybe just a word?",
+                good: "Had a warm meal, rested...",
+                improve: "A softer inner voice...",
+                echo: "Thoughts or fragments..."
+            },
+            feelings: ['Calm', 'Tired', 'Grateful', 'Lost', 'Hopeful'],
+            saved: "You’ve carried enough for today. The day is at rest."
+        }
+    };
+
+    // --- ⚙️ 核心功能 ---
+
+    function updateUI() {
+        const t = CONTENT[currentLang];
+        document.getElementById('txt-subtitle').innerText = t.subtitle;
+        document.getElementById('txt-enter-btn').innerText = t.enterBtn;
+        document.getElementById('txt-history-btn').innerText = t.historyBtn;
+        document.getElementById('txt-history-title').innerText = t.historyTitle;
+        document.getElementById('txt-save-btn').innerText = t.saveBtn;
+
+        document.getElementById('lbl-title').innerText = t.labels.title;
+        document.getElementById('lbl-good').innerText = t.labels.good;
+        document.getElementById('lbl-improve').innerText = t.labels.improve;
+        document.getElementById('lbl-echo').innerText = t.labels.echo;
+        document.getElementById('lbl-feeling').innerText = t.labels.feeling;
+
+        document.getElementById('input-title').placeholder = t.placeholders.title;
+        document.getElementById('input-good').placeholder = t.placeholders.good;
+        document.getElementById('input-improve').placeholder = t.placeholders.improve;
+        document.getElementById('input-echo').placeholder = t.placeholders.echo;
+
+        // 生成心情按鈕
+        const moodList = document.getElementById('mood-list');
+        moodList.innerHTML = '';
+        t.feelings.forEach(f => {
+            const btn = document.createElement('button');
+            btn.className = `mood-chip ${selectedMood === f ? 'active' : ''}`;
+            btn.innerText = f;
+            btn.onclick = () => {
+                selectedMood = f;
+                updateUI();
+            };
+            moodList.appendChild(btn);
+        });
+    }
+
+    function showScreen(screenId) {
+        document.getElementById('screen-landing').classList.add('hidden');
+        document.getElementById('screen-main').classList.add('hidden');
+        document.getElementById('screen-history').classList.add('hidden');
+        document.getElementById('screen-' + screenId).classList.remove('hidden');
+        
+        if(screenId === 'history') renderHistory();
+    }
+
+    function toggleLang() {
+        currentLang = currentLang === 'zh' ? 'en' : 'zh';
+        localStorage.setItem('echo_lang', currentLang);
+        updateUI();
+    }
+
+    function saveEcho() {
+        const newEntry = {
+            id: Date.now(),
+            date: new Date().toLocaleDateString(),
+            title: document.getElementById('input-title').value,
+            mood: selectedMood
+        };
+        entries.unshift(newEntry);
+        localStorage.setItem('echo_entries', JSON.stringify(entries));
+        
+        alert(CONTENT[currentLang].saved);
+        
+        // 清空輸入並回首頁
+        document.getElementById('input-title').value = '';
+        document.getElementById('input-good').value = '';
+        document.getElementById('input-improve').value = '';
+        document.getElementById('input-echo').value = '';
+        selectedMood = '';
+        showScreen('landing');
+    }
+
+    function renderHistory() {
+        const list = document.getElementById('history-list');
+        list.innerHTML = '';
+        if (entries.length === 0) {
+            list.innerHTML = `<div style="text-align:center; color:var(--text-muted); margin-top:40px;">No echoes yet.</div>`;
+            return;
+        }
+        entries.forEach(item => {
+            const div = document.createElement('div');
+            div.className = 'history-item';
+            div.innerHTML = `
+                <div class="history-date">${item.date} • ${item.mood || '...'}</div>
+                <div class="history-title">${item.title || (currentLang === 'zh' ? '無題的日常' : 'Untitled Day')}</div>
+            `;
+            list.appendChild(div);
+        });
+    }
+
+    // 初始化
+    updateUI();
+</script>
+
+</body>
+</html>
